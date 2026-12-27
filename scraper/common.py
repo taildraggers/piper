@@ -203,6 +203,8 @@ EXCLUDE_KEYWORDS = [
     "raffle", "win a", "win an", "enter to win", "rental", "ferry pilot",
     "ferry service",
     "flight training", "instruction", "insurance", "financing", "wanted",
+    # Recurring Pawnee parts-dealer ads whose titles name no actual part.
+    "pa 25 corrosion", "series sales",
     "wtb", "consignment", "appraisal", "logistics",
 ]
 

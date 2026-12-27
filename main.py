@@ -22,6 +22,7 @@ EXTERNAL_SEARCH_LINKS = [
     ("Trade-A-Plane: Piper PA-12", "https://www.trade-a-plane.com/search?category_level1=Single+Engine+Piston&make=PIPER&model=PA-12+SUPER+CRUISER&s-type=aircraft"),
     ("Trade-A-Plane: Piper PA-18", "https://www.trade-a-plane.com/search?category_level1=Single+Engine+Piston&make=PIPER&model=PA-18+SUPER+CUB&s-type=aircraft"),
     ("Trade-A-Plane: Piper Super Cub", "https://www.trade-a-plane.com/search?category_level1=Single+Engine+Piston&make=PIPER&model_group=PIPER+SUPER+CUB+SERIES&s-type=aircraft"),
+    ("Trade-A-Plane: Piper Pawnee", "https://www.trade-a-plane.com/search?make=PIPER&model_group=PIPER+PAWNEE+SERIES&s-type=aircraft"),
     ("Controller", "https://www.controller.com/listings?keywords=piper%20cub"),
     ("ASO", "https://aso.com/search?q=Piper%20Cub"),
 ]

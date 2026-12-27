@@ -1,8 +1,9 @@
 # Piper
 
-Daily aggregator of classic Piper taildragger classified listings (J-3
-Cub, J-5 Cub Cruiser, L-4 Cub, PA-11 Cub Special, PA-15/PA-17 Vagabond,
-PA-16 Clipper, PA-18 Super Cub, PA-20 Pacer) from
+Daily aggregator of classic Piper taildragger classified listings (J-2
+Cub, J-3 Cub, J-4 Cub Coupe, J-5 Cub Cruiser, L-4 Cub, PA-11 Cub Special,
+PA-12 Super Cruiser, PA-14 Family Cruiser, PA-15/PA-17 Vagabond, PA-16
+Clipper, PA-18 Super Cub, PA-20 Pacer, PA-25 Pawnee, PA-36 Brave) from
 [Barnstormers.com](https://www.barnstormers.com), published as a static
 page (`docs/index.html`) meant to be embedded via `<iframe>` on
 taildraggers.com.
@@ -14,18 +15,25 @@ reliably for an unattended daily job.
 
 ## Categories scraped
 
-This pulls directly from eleven Barnstormers category pages - nine of them
-dedicated single-model pages, plus two broader Piper taildragger hubs:
+This pulls directly from Barnstormers' dedicated single-model category
+pages, plus three broader Piper pages:
 
+- [J-2 Cub](https://www.barnstormers.com/category-24165-Piper--J-2-Cub.html)
 - [J-3 Cub](https://www.barnstormers.com/category-21182-Piper--J-3-Cub.html)
+- [J-4 Cub Coupe](https://www.barnstormers.com/category-21183-Piper--J-4-Cub-Coupe.html)
 - [J-5 Cub Cruiser](https://www.barnstormers.com/category-21184-Piper--J-5-Cub-Cruiser.html)
 - [L-4 Cub](https://www.barnstormers.com/category-21185-Piper--L--4-Cub.html)
 - [PA-11 Cub Special](https://www.barnstormers.com/category-21190-Piper--PA-11-Cub-Special.html)
+- [PA-12 Super Cruiser](https://www.barnstormers.com/category-21191-Piper--PA-12-Super-Cruiser.html)
+- [PA-14 Family Cruiser](https://www.barnstormers.com/category-21192-Piper--PA-14-Family-Cruiser.html)
 - [PA-15 Vagabond](https://www.barnstormers.com/category-21193-Piper--PA-15-Vagabond.html)
 - [PA-16 Clipper](https://www.barnstormers.com/category-21194-Piper--PA-16-Clipper.html)
 - [PA-17 Vagabond](https://www.barnstormers.com/category-21195-Piper--PA-17-Vagabond.html)
 - [PA-18 Super Cub](https://www.barnstormers.com/category-21196-Piper--PA-18-Super-Cub.html)
 - [PA-20 Pacer](https://www.barnstormers.com/category-21197-Piper--PA-20-Pacer.html)
+- [PA-25 Pawnee](https://www.barnstormers.com/category-21204-Piper--PA-25-Pawnee.html)
+- [PA-36 Brave](https://www.barnstormers.com/category-21220-Piper--PA-36-Brave.html)
+- [Pawnee (general)](https://www.barnstormers.com/category-21234-Piper--Pawnee.html)
 - [Super Cub (general)](https://www.barnstormers.com/category-21249-Piper--Super-Cub.html)
 - [Taildragger (general)](https://www.barnstormers.com/category-21250-Piper--Taildragger.html)
 
@@ -37,16 +45,16 @@ the Cessna repo and turned out to drop lots of genuine, unbranded parts
 listings ("185 Horizontal Stab" never mentions "Cessna"). Instead, titles
 are only dropped when they name a *different* aircraft manufacturer or an
 unrelated item (`OFF_BRAND_PHRASES` in `scraper/barnstormers.py`), the
-same approach used in the Cessna repo. The two broader hub pages
+same approach used in the Cessna repo. The two broadest hub pages
 ("Super-Cub" and "Taildragger") carry more contamination risk than the
-nine dedicated pages; if testing turns up systematic off-model leakage
+dedicated pages; if testing turns up systematic off-model leakage
 specifically from those two, they can be dropped from `CATEGORY_URLS` or
 given a stricter allowlist.
 
 On top of that, only whole-aircraft-for-sale listings are published. Each
 ad's title must match a recognized Piper model designator (PA-11 through
-PA-20, L-4, J-3, J-5, or a common marketing name like "Super Cub",
-"Clipper", or "Pacer" - see `_extract_model` in `scraper/barnstormers.py`);
+PA-20, PA-25, PA-36, L-4, J-2 through J-5, or a common marketing name like
+"Super Cub", "Super Cruiser", "Clipper", "Pacer", or "Pawnee" - see `_extract_model` in `scraper/barnstormers.py`);
 titles that read as parts, accessories, services, or raffles are dropped.
 The Tri-Pacer (PA-22) is deliberately excluded from the "Pacer" name match
 since it's a tricycle-gear aircraft, not a taildragger. The PA-15 and
@@ -60,7 +68,7 @@ state one in the title.
 
 ## How it works
 
-- `scraper/barnstormers.py` fetches each of the eleven category pages
+- `scraper/barnstormers.py` fetches each of the category pages
   above, follows pagination, and visits every listing's detail page to
   pull out the price, location, and posted date (falling back to regex
   heuristics over the visible text since the site doesn't expose

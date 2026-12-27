@@ -1,9 +1,8 @@
 """Scraper for classic Piper taildragger listings on barnstormers.com.
 
-Pulls directly from eleven Barnstormers category pages - nine of them
-dedicated single-model pages (J-3 Cub, J-5 Cub Cruiser, L-4 Cub, PA-11 Cub
-Special, PA-15/PA-17 Vagabond, PA-16 Clipper, PA-18 Super Cub, PA-20 Pacer)
-plus two broader hub pages ("Piper--Super-Cub" and "Piper--Taildragger").
+Pulls directly from Barnstormers' dedicated Piper model category pages (see
+CATEGORY_URLS) plus three broader pages ("Piper--Pawnee", "Piper--Super-Cub"
+and "Piper--Taildragger").
 Following the lesson learned in the Cessna repo - a strict brand/model
 allowlist over-filters dedicated model-specific category pages, dropping
 lots of genuine, unbranded parts listings - titles are only dropped when
@@ -30,17 +29,24 @@ SITE_NAME = "Barnstormers.com"
 BASE = "https://www.barnstormers.com"
 MAKE = "Piper"
 
-# Nine dedicated model category pages plus two broader Piper taildragger hubs.
+# Dedicated model category pages plus three broader Piper pages.
 CATEGORY_URLS = [
+    f"{BASE}/category-24165-Piper--J-2-Cub.html",
     f"{BASE}/category-21182-Piper--J-3-Cub.html",
+    f"{BASE}/category-21183-Piper--J-4-Cub-Coupe.html",
     f"{BASE}/category-21184-Piper--J-5-Cub-Cruiser.html",
     f"{BASE}/category-21185-Piper--L--4-Cub.html",
     f"{BASE}/category-21190-Piper--PA-11-Cub-Special.html",
+    f"{BASE}/category-21191-Piper--PA-12-Super-Cruiser.html",
+    f"{BASE}/category-21192-Piper--PA-14-Family-Cruiser.html",
     f"{BASE}/category-21193-Piper--PA-15-Vagabond.html",
     f"{BASE}/category-21194-Piper--PA-16-Clipper.html",
     f"{BASE}/category-21195-Piper--PA-17-Vagabond.html",
     f"{BASE}/category-21196-Piper--PA-18-Super-Cub.html",
     f"{BASE}/category-21197-Piper--PA-20-Pacer.html",
+    f"{BASE}/category-21204-Piper--PA-25-Pawnee.html",
+    f"{BASE}/category-21220-Piper--PA-36-Brave.html",
+    f"{BASE}/category-21234-Piper--Pawnee.html",
     f"{BASE}/category-21249-Piper--Super-Cub.html",
     f"{BASE}/category-21250-Piper--Taildragger.html",
 ]
@@ -76,17 +82,25 @@ def _is_off_brand(title: str) -> bool:
 
 # Explicit model designators, most specific first. The prefix and number may
 # be separated by a space, a hyphen, or nothing, since _title_from_url()
-# turns the source URL's hyphens into spaces.
+# turns the source URL's hyphens into spaces. A trailing variant letter
+# ("J3C", "J4A", "PA-18A") is accepted but left out of the published model.
 _MODEL_CODE_RULES = [
-    (re.compile(r"\bpa[\s-]?11\b", re.IGNORECASE), "PA-11"),
-    (re.compile(r"\bpa[\s-]?15\b", re.IGNORECASE), "PA-15"),
-    (re.compile(r"\bpa[\s-]?16\b", re.IGNORECASE), "PA-16"),
-    (re.compile(r"\bpa[\s-]?17\b", re.IGNORECASE), "PA-17"),
-    (re.compile(r"\bpa[\s-]?18\b", re.IGNORECASE), "PA-18"),
-    (re.compile(r"\bpa[\s-]?20\b", re.IGNORECASE), "PA-20"),
-    (re.compile(r"\bl[\s-]?4\b", re.IGNORECASE), "L-4"),
-    (re.compile(r"\bj[\s-]?3\b", re.IGNORECASE), "J-3"),
-    (re.compile(r"\bj[\s-]?5\b", re.IGNORECASE), "J-5"),
+    (re.compile(r"\bpa[\s-]?11[a-z]?\b", re.IGNORECASE), "PA-11"),
+    (re.compile(r"\bpa[\s-]?12[a-z]?\b", re.IGNORECASE), "PA-12"),
+    (re.compile(r"\bpa[\s-]?14[a-z]?\b", re.IGNORECASE), "PA-14"),
+    (re.compile(r"\bpa[\s-]?15[a-z]?\b", re.IGNORECASE), "PA-15"),
+    (re.compile(r"\bpa[\s-]?16[a-z]?\b", re.IGNORECASE), "PA-16"),
+    (re.compile(r"\bpa[\s-]?17[a-z]?\b", re.IGNORECASE), "PA-17"),
+    (re.compile(r"\bpa[\s-]?18[a-z]?\b", re.IGNORECASE), "PA-18"),
+    (re.compile(r"\bpa[\s-]?20[a-z]?\b", re.IGNORECASE), "PA-20"),
+    (re.compile(r"\bpa[\s-]?25[a-z]?\b", re.IGNORECASE), "PA-25"),
+    (re.compile(r"\bpa[\s-]?36[a-z]?\b", re.IGNORECASE), "PA-36"),
+    (re.compile(r"\bl[\s-]?4[a-z]?\b", re.IGNORECASE), "L-4"),
+    (re.compile(r"\bj[\s-]?2[a-z]?\b", re.IGNORECASE), "J-2"),
+    # The L-4 lookahead covers run-together titles like "J3L4".
+    (re.compile(r"\bj[\s-]?3(?:[a-z]?\b|(?=l[\s-]?4))", re.IGNORECASE), "J-3"),
+    (re.compile(r"\bj[\s-]?4[a-z]?\b", re.IGNORECASE), "J-4"),
+    (re.compile(r"\bj[\s-]?5[a-z]?\b", re.IGNORECASE), "J-5"),
 ]
 
 
@@ -100,6 +114,17 @@ def _extract_model(title: str) -> tuple[str, str] | None:
     normalized = _normalize(title)
     if re.search(r"\bsuper\s*cub\b", normalized):
         return MAKE, "PA-18"
+    if re.search(r"\bsuper\s*cruiser\b", normalized):
+        return MAKE, "PA-12"
+    if re.search(r"\bfamily\s*cruiser\b", normalized):
+        return MAKE, "PA-14"
+    if re.search(r"\b(?:pawnee|piper)\s*brave\b", normalized):
+        # The PA-36 was sold as the "Pawnee Brave", so check it before "Pawnee".
+        return MAKE, "PA-36"
+    if re.search(r"\bpawnee\b", normalized):
+        return MAKE, "PA-25"
+    if re.search(r"\bcub\s*coupe\b", normalized):
+        return MAKE, "J-4"
     if re.search(r"\bcub\s*cruiser\b", normalized):
         return MAKE, "J-5"
     if re.search(r"\bcub\s*special\b", normalized):
